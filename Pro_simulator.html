@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ライフプラン・大型固定費 逆算設計シミュレーター（本番面談用）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    /* Toast animation */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-animate {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-24">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            ライフプラン・大型固定費 逆算設計シミュレーター
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            <span id="headerSubtitleName">株式会社〇〇家</span> 経営分析・意思決定サポート（本番面談用）
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Presets & Copy -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="hidden md:flex items-center gap-1.5 mr-1">
+          <span class="text-[11px] font-semibold text-slate-400">プリセット:</span>
+          <button type="button" data-preset="family30" class="preset-btn px-2.5 py-1.5 text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-lg border border-slate-200 transition cursor-pointer">30代子育て・注文住宅</button>
+          <button type="button" data-preset="family40" class="preset-btn px-2.5 py-1.5 text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-lg border border-slate-200 transition cursor-pointer">40代・住宅+車</button>
+          <button type="button" data-preset="single" class="preset-btn px-2.5 py-1.5 text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-lg border border-slate-200 transition cursor-pointer">独身・資産形成</button>
+        </div>
+        <button id="btnCopyTop" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-indigo-700 active:scale-95 rounded-lg shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          AI分析用データをコピー
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- Mobile Quick Presets -->
+    <div class="flex md:hidden flex-wrap items-center gap-1.5">
+      <span class="text-[11px] font-semibold text-slate-500 w-full">クイックプリセット:</span>
+      <button type="button" data-preset="family30" class="preset-btn px-2.5 py-1.5 text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 rounded-lg shadow-sm">30代子育て・注文住宅</button>
+      <button type="button" data-preset="family40" class="preset-btn px-2.5 py-1.5 text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 rounded-lg shadow-sm">40代・住宅+車</button>
+      <button type="button" data-preset="single" class="preset-btn px-2.5 py-1.5 text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 rounded-lg shadow-sm">独身・資産形成</button>
+    </div>
+
+    <!-- STEP 1: Basic Conditions -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-bold tracking-wide">STEP 1</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">基本条件（自由編集）</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="inClientName" class="text-xs font-semibold text-slate-500">世帯名:</label>
+          <input id="inClientName" type="text" value="〇〇家" placeholder="例: 山田家" class="w-28 sm:w-36 px-2.5 py-1 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <!-- Monthly Income -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inMonthlyIncome" class="text-xs font-bold text-slate-700">世帯手取り月収</label>
+            <div class="flex items-center gap-1">
+              <input id="inMonthlyIncome" type="number" min="0" max="300" step="1" class="w-16 text-right font-bold text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-xs text-slate-500">万</span>
+            </div>
+          </div>
+          <input id="slMonthlyIncome" type="range" min="15" max="120" step="1" class="w-full">
+        </div>
+
+        <!-- Annual Bonus -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inAnnualBonus" class="text-xs font-bold text-slate-700">夏冬ボーナス合計</label>
+            <div class="flex items-center gap-1">
+              <input id="inAnnualBonus" type="number" min="0" max="1000" step="5" class="w-16 text-right font-bold text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-xs text-slate-500">万/年</span>
+            </div>
+          </div>
+          <input id="slAnnualBonus" type="range" min="0" max="400" step="10" class="w-full">
+        </div>
+
+        <!-- Current Assets -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inAssets" class="text-xs font-bold text-slate-700">現預金・投資資産</label>
+            <div class="flex items-center gap-1">
+              <input id="inAssets" type="number" min="0" max="20000" step="10" class="w-20 text-right font-bold text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-xs text-slate-500">万</span>
+            </div>
+          </div>
+          <input id="slAssets" type="range" min="0" max="5000" step="50" class="w-full">
+        </div>
+
+        <!-- Base Living Expense -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inBaseLiving" class="text-xs font-bold text-slate-700">基本生活費<span class="text-[10px] font-normal text-slate-400"> (住・車外)</span></label>
+            <div class="flex items-center gap-1">
+              <input id="inBaseLiving" type="number" min="0" max="200" step="0.5" class="w-16 text-right font-bold text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-xs text-slate-500">万</span>
+            </div>
+          </div>
+          <input id="slBaseLiving" type="range" min="10" max="60" step="0.5" class="w-full">
+        </div>
+
+        <!-- Expected Yield -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inYield" class="text-xs font-bold text-slate-700">想定運用利回り</label>
+            <div class="flex items-center gap-1">
+              <input id="inYield" type="number" min="0" max="10" step="0.1" class="w-16 text-right font-bold text-sm text-indigo-700 bg-indigo-50 border border-indigo-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-xs text-slate-500">%/年</span>
+            </div>
+          </div>
+          <input id="slYield" type="range" min="0" max="8" step="0.1" class="w-full">
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Major Fixed Costs (Multiple Items CRUD) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-indigo-600 text-white text-xs font-bold tracking-wide">STEP 2</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">大型固定費（複数項目の追加・削除・個別編集）</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnAddCar" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition cursor-pointer">
+            ＋ 自動車ローン追加
+          </button>
+          <button id="btnAddFixedCost" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition cursor-pointer">
+            ＋ 項目を追加
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="fixedCostsList" class="space-y-3.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Total Summary Bar -->
+        <div class="p-4 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-300 font-medium">
+            大型固定費 合計コスト（全 <span id="fcCount" class="text-white font-bold">0</span> 項目）
+          </div>
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div>
+              <span class="text-[11px] text-slate-400 block">合計 月換算コスト（維持費込）</span>
+              <span class="text-xl font-bold text-indigo-300"><span id="fcTotalMonthly">0.0</span> <span class="text-xs font-normal text-slate-300">万円/月</span></span>
+            </div>
+            <div class="h-8 w-px bg-slate-700 hidden sm:block"></div>
+            <div>
+              <span class="text-[11px] text-slate-400 block">合計 年換算コスト</span>
+              <span class="text-xl font-bold text-emerald-400"><span id="fcTotalAnnual">0</span> <span class="text-xs font-normal text-slate-300">万円/年</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Monthly & Annual Cash Flow Durability -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-emerald-600 text-white text-xs font-bold tracking-wide">STEP 3</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">月次・年次キャッシュフロー耐久力</h2>
+        </div>
+        <span id="healthBadge" class="text-xs font-bold px-3 py-1 rounded-full border">判定中...</span>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="text-xs font-medium text-slate-500 mb-1">月次余力（日常の耐久力）</div>
+            <div id="kpiMonthlySurplusWrap" class="text-2xl sm:text-3xl font-bold tracking-tight">
+              <span id="kpiMonthlySurplus">0.0</span><span class="text-xs font-medium ml-1">万円/月</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">ボーナスを除いた毎月の残余</div>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="text-xs font-medium text-slate-500 mb-1">年次余力（投資・イベント原資）</div>
+            <div id="kpiAnnualSurplusWrap" class="text-2xl sm:text-3xl font-bold tracking-tight">
+              <span id="kpiAnnualSurplus">0</span><span class="text-xs font-medium ml-1">万円/年</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">年間を通じて確保できる原資</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+            <span>手取り月収に対する支出内訳</span>
+            <span id="barIncomeLabel" class="text-slate-500">手取り月収: --万円</span>
+          </div>
+          <div class="h-9 w-full bg-slate-100 rounded-xl overflow-hidden flex border border-slate-200 p-0.5 gap-0.5">
+            <div id="barBaseLiving" class="h-full bg-slate-500 rounded-l-lg transition-all duration-300 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap" style="width: 40%;"></div>
+            <div id="barFixedCost" class="h-full bg-indigo-600 transition-all duration-300 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap" style="width: 30%;"></div>
+            <div id="barSurplus" class="h-full bg-emerald-500 rounded-r-lg transition-all duration-300 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden whitespace-nowrap" style="width: 30%;"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm bg-slate-500 inline-block"></span>
+              <span>基本生活費 <strong id="legBaseLiving" class="text-slate-900">0万</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></span>
+              <span>大型固定費合計 <strong id="legFixedCost" class="text-slate-900">0万</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>
+              <span>月次余力 <strong id="legSurplus" class="text-slate-900">0万</strong></span>
+            </div>
+          </div>
+          <div id="diagnosticBox" class="p-3 rounded-xl text-xs sm:text-sm leading-relaxed border"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Household Management Analysis (5 KPIs: NO FORMULAS SHOWN) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-bold tracking-wide">ANALYSIS</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">家計の経営分析 5指標（総合バランス診断）</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">総合スコア</span>
+          <span id="kpiCompositeScore" class="text-sm font-bold text-slate-900">-- / 100</span>
+          <span id="kpiCompositeRank" class="text-xs font-bold px-2.5 py-1 rounded-full border">-</span>
+        </div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- SVG Radar Chart -->
+        <div class="lg:col-span-4 bg-slate-50/80 rounded-xl border border-slate-200 p-4 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">5指標バランス</span>
+            <span class="text-[11px] text-slate-400">0〜100点</span>
+          </div>
+          <svg id="radarChart" viewBox="0 0 340 300" class="w-full max-w-[320px] h-auto"></svg>
+          <p id="kpiCompositeComment" class="mt-2 text-xs text-slate-600 leading-relaxed text-center"></p>
+        </div>
+
+        <!-- 5 KPI Cards (ONLY Score, Rank, Metric Value, and 見方・捉え方) -->
+        <div id="accountingKpiCards" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 & 5: Life Events & 15-Year Projection -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-bold tracking-wide">STEP 4 & 5</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">ライフイベント＆15年資産推移シミュレーション</h2>
+        </div>
+        <span id="projectionStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full border">計算中...</span>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Event Controls -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">想定ライフイベント一覧</h3>
+            <span class="text-[11px] text-slate-500">ON/OFF・金額・時期を編集可</span>
+          </div>
+
+          <div id="eventsList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Add New Event Form -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-2.5">
+            <div class="text-xs font-bold text-slate-700">＋ イベントを追加</div>
+            <div class="grid grid-cols-12 gap-2">
+              <input id="newEvName" type="text" placeholder="例: 外壁塗装 / 留学" class="col-span-6 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <div class="col-span-3 flex items-center gap-1">
+                <input id="newEvAmount" type="number" min="1" placeholder="金額" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <span class="text-[10px] text-slate-500 shrink-0">万</span>
+              </div>
+              <div class="col-span-3 flex items-center gap-1">
+                <input id="newEvYear" type="number" min="1" max="15" value="3" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <span class="text-[10px] text-slate-500 shrink-0">年後</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                <input id="newEvAnnual" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>毎年発生する</span>
+              </label>
+              <button id="btnAddEvent" type="button" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition cursor-pointer">
+                追加する
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 15-Year Chart (0% vs Expected Yield) -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-medium">15年間のイベント総額</div>
+              <div class="text-lg font-bold text-slate-900 mt-0.5"><span id="sumEventsTotal">0</span><span class="text-xs font-normal ml-0.5">万円</span></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-medium">15年後（保守0%）</div>
+              <div id="sumFinalAsset0Wrap" class="text-lg font-bold text-slate-700 mt-0.5"><span id="sumFinalAsset0">0</span><span class="text-xs font-normal ml-0.5">万円</span></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[11px] text-indigo-700 font-medium">15年後（利回り <span id="lblYieldCard">3.0</span>%）</div>
+              <div id="sumFinalAssetYWrap" class="text-lg font-bold text-indigo-700 mt-0.5"><span id="sumFinalAssetY">0</span><span class="text-xs font-normal ml-0.5">万円</span></div>
+            </div>
+          </div>
+
+          <!-- SVG Line/Area Chart -->
+          <div class="relative w-full bg-slate-50/70 rounded-xl border border-slate-200 p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-slate-700">資産残高シミュレーション推移（1年後〜15年後）</span>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2.5 h-0.5 bg-slate-400 inline-block"></span>保守（0%）</span>
+                <span class="inline-flex items-center gap-1 text-indigo-700 font-semibold"><span class="w-2.5 h-1 bg-indigo-600 inline-block rounded-full"></span>運用（<span id="lblYieldLegend">3.0</span>%）</span>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg id="assetChart" viewBox="0 0 640 240" class="w-full h-auto min-w-[460px]"></svg>
+            </div>
+          </div>
+
+          <div id="projectionAdvice" class="text-xs sm:text-sm rounded-xl p-3.5 leading-relaxed border"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Action Bar -->
+    <footer class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+      <div>
+        <h3 class="text-sm sm:text-base font-bold">面談後のサマリー・提案書ドラフト作成</h3>
+        <p class="text-xs text-slate-300 mt-0.5">現在の入力条件・5指標ランク・15年推移をMarkdown形式でコピーしてAIに渡せます。</p>
+      </div>
+      <button id="btnCopyBottom" type="button" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 active:scale-95 rounded-xl transition cursor-pointer shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+        </svg>
+        AI分析用データをコピー（Markdown）
+      </button>
+    </footer>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium toast-animate">
+      <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span>AI分析用Markdownデータをコピーしました！</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Presets & Initial State
+    // =========================================================================
+    const PRESETS = {
+      family30: {
+        name: '山田家（30代子育て）',
+        monthlyIncome: 50,
+        annualBonus: 180,
+        assets: 500,
+        baseLiving: 18,
+        yieldRate: 3.0,
+        fixedCosts: [
+          { id: 1, name: '注文住宅ローン', amount: 4000, rate: 1.8, years: 30, maint: 2.5 }
+        ]
+      },
+      family40: {
+        name: '佐藤家（40代・住宅+車）',
+        monthlyIncome: 65,
+        annualBonus: 220,
+        assets: 1200,
+        baseLiving: 26,
+        yieldRate: 3.5,
+        fixedCosts: [
+          { id: 1, name: '注文住宅ローン', amount: 4800, rate: 1.2, years: 35, maint: 2.8 },
+          { id: 2, name: '自動車ローン', amount: 400, rate: 2.0, years: 5, maint: 2.0 }
+        ]
+      },
+      single: {
+        name: '鈴木様（独身・資産形成）',
+        monthlyIncome: 34,
+        annualBonus: 100,
+        assets: 600,
+        baseLiving: 14,
+        yieldRate: 4.5,
+        fixedCosts: [
+          { id: 1, name: 'マンション/賃貸等', amount: 2500, rate: 1.0, years: 35, maint: 2.0 }
+        ]
+      }
+    };
+
+    const state = {
+      clientName: '〇〇家',
+      monthlyIncome: 50,
+      annualBonus: 180,
+      assets: 500,
+      baseLiving: 18,
+      yieldRate: 3.0,
+      fixedCosts: [
+        { id: 1, name: '注文住宅ローン', amount: 4000, rate: 1.8, years: 30, maint: 2.5 }
+      ],
+      nextFcId: 2,
+      events: [
+        { id: 1, name: '家族旅行',     amount: 20,  year: 1,  isAnnual: true,  enabled: true },
+        { id: 2, name: '車検・タイヤ', amount: 15,  year: 2,  isAnnual: false, enabled: true },
+        { id: 3, name: '家電買い替え', amount: 30,  year: 5,  isAnnual: false, enabled: true },
+        { id: 4, name: '車の買い替え', amount: 350, year: 7,  isAnnual: false, enabled: true },
+        { id: 5, name: '教育費ピーク', amount: 300, year: 10, isAnnual: false, enabled: true }
+      ],
+      nextEventId: 6
+    };
+
+    // =========================================================================
+    // Calculation Logic (Hidden inside JS)
+    // =========================================================================
+    function calcLoanMonthlyMan(principalMan, annualRatePercent, years) {
+      if (principalMan <= 0 || years <= 0) return 0;
+      const n = years * 12;
+      if (annualRatePercent <= 0) return principalMan / n;
+      const r = (annualRatePercent / 100) / 12;
+      return principalMan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    }
+
+    function getCalculations() {
+      const fcDetails = state.fixedCosts.map(fc => {
+        const loanMonthly = calcLoanMonthlyMan(fc.amount, fc.rate, fc.years);
+        const totalMonthly = loanMonthly + fc.maint;
+        const totalAnnual = totalMonthly * 12;
+        return { ...fc, loanMonthly, totalMonthly, totalAnnual };
+      });
+
+      const totalFixedMonthly = fcDetails.reduce((s, f) => s + f.totalMonthly, 0);
+      const totalFixedAnnual = totalFixedMonthly * 12;
+      const totalPrincipal = fcDetails.reduce((s, f) => s + (f.amount || 0), 0);
+      const weightedRate = totalPrincipal > 0
+        ? fcDetails.reduce((s, f) => s + (f.rate * (f.amount || 0)), 0) / totalPrincipal
+        : 0;
+
+      const monthlySurplus = state.monthlyIncome - (state.baseLiving + totalFixedMonthly);
+      const annualSurplus = monthlySurplus * 12 + state.annualBonus;
+
+      // 15-Year Projection (0% vs Expected Yield)
+      const proj0 = [];
+      const projY = [];
+      let bal0 = state.assets;
+      let balY = state.assets;
+      const yRate = state.yieldRate / 100;
+      let totalEvents15 = 0;
+      let shortfallYear0 = null;
+      let shortfallYearY = null;
+
+      for (let y = 1; y <= 15; y++) {
+        let evCost = 0;
+        state.events.forEach(ev => {
+          if (!ev.enabled) return;
+          if (ev.isAnnual) evCost += ev.amount;
+          else if (ev.year === y) evCost += ev.amount;
+        });
+        totalEvents15 += evCost;
+
+        bal0 = bal0 + annualSurplus - evCost;
+        const gain = balY > 0 ? balY * yRate : 0;
+        balY = balY + gain + annualSurplus - evCost;
+
+        if (bal0 < 0 && shortfallYear0 === null) shortfallYear0 = y;
+        if (balY < 0 && shortfallYearY === null) shortfallYearY = y;
+
+        proj0.push(bal0);
+        projY.push(balY);
+      }
+
+      const avgAnnualEvent = totalEvents15 / 15;
+      const nisaCapacity = Math.max(0, Math.round(annualSurplus - avgAnnualEvent));
+
+      return {
+        fcDetails,
+        totalFixedMonthly,
+        totalFixedAnnual,
+        weightedRate,
+        monthlySurplus,
+        annualSurplus,
+        proj0,
+        projY,
+        totalEvents15,
+        shortfallYear0,
+        shortfallYearY,
+        nisaCapacity
+      };
+    }
+
+    function getRankInfo(score) {
+      if (score >= 85) return { rank: 'S', cls: 'bg-indigo-100 text-indigo-800 border-indigo-300' };
+      if (score >= 70) return { rank: 'A', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+      if (score >= 55) return { rank: 'B', cls: 'bg-blue-100 text-blue-800 border-blue-300' };
+      if (score >= 35) return { rank: 'C', cls: 'bg-amber-100 text-amber-800 border-amber-300' };
+      return { rank: 'D', cls: 'bg-rose-100 text-rose-800 border-rose-300' };
+    }
+
+    function clampScore(v) {
+      return Math.max(0, Math.min(100, Math.round(v)));
+    }
+
+    function getAccountingKPIs(calc) {
+      const income = Math.max(1, state.monthlyIncome);
+      const annualIncome = income * 12 + state.annualBonus;
+
+      // 1. Profitability
+      const profitMarginPct = (calc.monthlySurplus / income) * 100;
+      const profitScore = clampScore(((profitMarginPct + 10) / 50) * 100);
+
+      // 2. Efficiency
+      const deployRatioPct = annualIncome > 0 ? (calc.nisaCapacity / annualIncome) * 100 : 0;
+      const refReturn = state.yieldRate > 0 ? state.yieldRate : 4.5;
+      const rateSpread = refReturn - calc.weightedRate;
+      const spreadBonus = rateSpread >= 2.5 ? 10 : rateSpread >= 1.0 ? 4 : -8;
+      const effScore = clampScore(deployRatioPct * 2.4 + 28 + spreadBonus);
+
+      // 3. Safety
+      const monthlyOutflow = Math.max(1, state.baseLiving + calc.totalFixedMonthly);
+      const runwayMonths = state.assets / monthlyOutflow;
+      const bonusDependencyPct = annualIncome > 0 ? (state.annualBonus / annualIncome) * 100 : 0;
+      const bonusPenalty = calc.monthlySurplus < 0 ? Math.min(25, bonusDependencyPct * 0.4) : 0;
+      const safetyScore = clampScore((runwayMonths / 18) * 90 + (calc.shortfallYear0 === null ? 10 : -20) - bonusPenalty);
+
+      // 4. Growth
+      const startAsset = Math.max(50, state.assets);
+      const endAsset = calc.projY[14];
+      const growthPct = endAsset <= 0 ? -50 : (Math.pow(endAsset / startAsset, 1 / 15) - 1) * 100;
+      const growthScore = clampScore(((growthPct + 5) / 20) * 100);
+
+      // 5. Productivity
+      const fixedRatioPct = (calc.totalFixedMonthly / income) * 100;
+      const prodScore = clampScore(100 - (fixedRatioPct - 15) * 2.2);
+
+      // NO FORMULAS in these objects!
+      const items = [
+        {
+          label: '1. 収益性',
+          subtitle: '日常の余力・残す力',
+          score: profitScore,
+          rank: getRankInfo(profitScore),
+          valueText: `余力水準 ${profitMarginPct.toFixed(1)}%（月 ${calc.monthlySurplus.toFixed(1)}万円）`,
+          guide: 'ボーナスを除いた毎月の生活で、どれだけ着実に手元へ資金を残せているかを示します。ここが高いほど、景気や賞与の変動に左右されない強い家計体質と言えます。'
+        },
+        {
+          label: '2. 効率性',
+          subtitle: '資産の稼働・配分バランス',
+          score: effScore,
+          rank: getRankInfo(effScore),
+          valueText: `年間運用余地 ${calc.nisaCapacity.toLocaleString()}万円`,
+          guide: '手元の資金をただ寝かせず、将来のインフレや教育費に向けてどれだけ効率よく働かせられるかの指標です。借入金利と運用リターンのバランスも加味しています。'
+        },
+        {
+          label: '3. 安全性',
+          subtitle: '耐久力・倒産しない体力',
+          score: safetyScore,
+          rank: getRankInfo(safetyScore),
+          valueText: `生活防衛の目安 ${runwayMonths.toFixed(1)}ヶ月分`,
+          guide: '万が一収入が一時的に途絶えた場合や、突発的な出費が重なった際に、生活水準を崩さず耐えられる体力の大きさです。ボーナス依存が低いほど高評価になります。'
+        },
+        {
+          label: '4. 成長性',
+          subtitle: '未来への純資産の伸びしろ',
+          score: growthScore,
+          rank: getRankInfo(growthScore),
+          valueText: `15年後予測 ${Math.round(endAsset).toLocaleString()}万円`,
+          guide: 'ライフイベントを乗り越えながら、将来に向けて資産がどのペースで積み上がっていくかを示します。中長期の教育費や老後資金への安心感に直結します。'
+        },
+        {
+          label: '5. 生産性',
+          subtitle: '固定費の軽さ・選択の自由度',
+          score: prodScore,
+          rank: getRankInfo(prodScore),
+          valueText: `大型固定費の割合 ${fixedRatioPct.toFixed(1)}%`,
+          guide: '稼いだお金がどれだけ住宅や車などの「変えにくい支出」に拘束されているかを測ります。この負担が抑えられているほど、仕事や暮らしの選択肢にゆとりが生まれます。'
+        }
+      ];
+
+      const compositeScore = Math.round(items.reduce((a, b) => a + b.score, 0) / items.length);
+      const compositeRank = getRankInfo(compositeScore);
+      let compositeComment = '全体のバランスが整っています。金利上昇や教育費上振れなど、保守シナリオも併せて確認しましょう。';
+      if (compositeScore >= 80) compositeComment = '優良企業並みの非常に健全なバランスです。余力をNISAや将来の選択肢に戦略配分できます。';
+      else if (compositeScore < 50) compositeComment = '一部指標に負担が集中しています。大型固定費の予算上限やイベント時期の再調整を優先しましょう。';
+
+      return { items, compositeScore, compositeRank, compositeComment };
+    }
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+    function syncStep1Inputs() {
+      document.getElementById('inClientName').value = state.clientName;
+      document.getElementById('inMonthlyIncome').value = state.monthlyIncome;
+      document.getElementById('slMonthlyIncome').value = Math.min(120, Math.max(15, state.monthlyIncome));
+      document.getElementById('inAnnualBonus').value = state.annualBonus;
+      document.getElementById('slAnnualBonus').value = Math.min(400, Math.max(0, state.annualBonus));
+      document.getElementById('inAssets').value = state.assets;
+      document.getElementById('slAssets').value = Math.min(5000, Math.max(0, state.assets));
+      document.getElementById('inBaseLiving').value = state.baseLiving;
+      document.getElementById('slBaseLiving').value = Math.min(60, Math.max(10, state.baseLiving));
+      document.getElementById('inYield').value = state.yieldRate;
+      document.getElementById('slYield').value = Math.min(8, Math.max(0, state.yieldRate));
+    }
+
+    function renderFixedCostsList() {
+      const container = document.getElementById('fixedCostsList');
+      container.innerHTML = '';
+
+      if (state.fixedCosts.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">大型固定費が登録されていません。「＋ 項目を追加」から登録してください。</div>';
+        return;
+      }
+
+      state.fixedCosts.forEach((fc, idx) => {
+        const loanM = calcLoanMonthlyMan(fc.amount, fc.rate, fc.years);
+        const totalM = loanM + fc.maint;
+        const totalA = totalM * 12;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+            <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0">${idx + 1}</span>
+              <input type="text" data-fc-id="${fc.id}" data-fc-field="name" value="${fc.name.replace(/"/g, '&quot;')}" placeholder="項目名（例: 注文住宅、自動車）" class="fc-input flex-1 max-w-[260px] px-2.5 py-1.5 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <button type="button" data-fc-del="${fc.id}" class="fc-del inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-transparent hover:border-rose-200 transition cursor-pointer">削除</button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">借入金額 / 予算 (万円)</label>
+              <input type="number" min="0" step="50" data-fc-id="${fc.id}" data-fc-field="amount" value="${fc.amount}" class="fc-input w-full px-2.5 py-1.5 text-sm font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">金利・年利 (%)</label>
+              <input type="number" min="0" max="10" step="0.1" data-fc-id="${fc.id}" data-fc-field="rate" value="${fc.rate}" class="fc-input w-full px-2.5 py-1.5 text-sm font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">返済期間 (年)</label>
+              <input type="number" min="1" max="50" step="1" data-fc-id="${fc.id}" data-fc-field="years" value="${fc.years}" class="fc-input w-full px-2.5 py-1.5 text-sm font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">維持費目安・月 (万円)</label>
+              <input type="number" min="0" max="50" step="0.1" data-fc-id="${fc.id}" data-fc-field="maint" value="${fc.maint}" class="fc-input w-full px-2.5 py-1.5 text-sm font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="px-3 py-2 rounded-lg bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+              <span class="text-[10px] sm:text-xs text-slate-500">元利均等・月支払</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-900" data-fc-out-loan="${fc.id}">${loanM.toFixed(1)} 万円</span>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+              <span class="text-[10px] sm:text-xs text-indigo-700 font-medium">維持費込・月換算</span>
+              <span class="text-xs sm:text-sm font-bold text-indigo-700" data-fc-out-monthly="${fc.id}">${totalM.toFixed(1)} 万円</span>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+              <span class="text-[10px] sm:text-xs text-slate-600">年換算コスト</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-900" data-fc-out-annual="${fc.id}">${Math.round(totalA).toLocaleString()} 万円</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.fc-input').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.fcId);
+          const field = e.target.dataset.fcField;
+          const target = state.fixedCosts.find(f => f.id === id);
+          if (!target) return;
+          target[field] = field === 'name' ? e.target.value : Math.max(0, parseFloat(e.target.value) || 0);
+
+          const loanM = calcLoanMonthlyMan(target.amount, target.rate, target.years);
+          const totalM = loanM + target.maint;
+          const totalA = totalM * 12;
+          container.querySelector(`[data-fc-out-loan="${id}"]`).textContent = `${loanM.toFixed(1)} 万円`;
+          container.querySelector(`[data-fc-out-monthly="${id}"]`).textContent = `${totalM.toFixed(1)} 万円`;
+          container.querySelector(`[data-fc-out-annual="${id}"]`).textContent = `${Math.round(totalA).toLocaleString()} 万円`;
+          updateDashboard();
+        });
+      });
+
+      container.querySelectorAll('.fc-del').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.currentTarget.dataset.fcDel);
+          state.fixedCosts = state.fixedCosts.filter(f => f.id !== id);
+          renderFixedCostsList();
+          updateDashboard();
+        });
+      });
+    }
+
+    function renderEventsList() {
+      const list = document.getElementById('eventsList');
+      list.innerHTML = '';
+      if (state.events.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">イベントがありません</div>';
+        return;
+      }
+
+      state.events.forEach(ev => {
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-xl border transition flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 ${
+          ev.enabled ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-200/70 opacity-60'
+        }`;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2 min-w-[110px] flex-1';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = ev.enabled;
+        chk.className = 'w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer';
+        chk.addEventListener('change', () => {
+          ev.enabled = chk.checked;
+          renderEventsList();
+          updateDashboard();
+        });
+
+        const nameInp = document.createElement('input');
+        nameInp.type = 'text';
+        nameInp.value = ev.name;
+        nameInp.className = `text-xs font-semibold w-full bg-transparent border-b border-transparent focus:border-indigo-400 focus:outline-none ${ev.enabled ? 'text-slate-800' : 'text-slate-500 line-through'}`;
+        nameInp.addEventListener('input', () => { ev.name = nameInp.value; });
+        left.appendChild(chk);
+        left.appendChild(nameInp);
+
+        const mid = document.createElement('div');
+        mid.className = 'flex items-center gap-1.5 text-xs';
+        const amtInput = document.createElement('input');
+        amtInput.type = 'number';
+        amtInput.min = 0;
+        amtInput.value = ev.amount;
+        amtInput.className = 'w-16 text-right bg-slate-50 border border-slate-200 rounded-md px-1.5 py-1 font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500';
+        amtInput.addEventListener('input', () => {
+          ev.amount = Math.max(0, Number(amtInput.value) || 0);
+          updateDashboard();
+        });
+        const amtUnit = document.createElement('span');
+        amtUnit.className = 'text-[11px] text-slate-500';
+        amtUnit.textContent = '万';
+        mid.appendChild(amtInput);
+        mid.appendChild(amtUnit);
+
+        if (ev.isAnnual) {
+          const badge = document.createElement('span');
+          badge.className = 'px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold border border-indigo-100';
+          badge.textContent = '毎年';
+          mid.appendChild(badge);
+        } else {
+          const yrInput = document.createElement('input');
+          yrInput.type = 'number';
+          yrInput.min = 1;
+          yrInput.max = 15;
+          yrInput.value = ev.year;
+          yrInput.className = 'w-12 text-right bg-slate-50 border border-slate-200 rounded-md px-1.5 py-1 font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500';
+          yrInput.addEventListener('change', () => {
+            ev.year = Math.min(15, Math.max(1, Number(yrInput.value) || 1));
+            yrInput.value = ev.year;
+            updateDashboard();
+          });
+          const yrUnit = document.createElement('span');
+          yrUnit.className = 'text-[11px] text-slate-500';
+          yrUnit.textContent = '年後';
+          mid.appendChild(yrInput);
+          mid.appendChild(yrUnit);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = '削除';
+        delBtn.className = 'p-1 text-slate-400 hover:text-rose-500 rounded transition cursor-pointer';
+        delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>';
+        delBtn.addEventListener('click', () => {
+          state.events = state.events.filter(e => e.id !== ev.id);
+          renderEventsList();
+          updateDashboard();
+        });
+
+        card.appendChild(left);
+        card.appendChild(mid);
+        card.appendChild(delBtn);
+        list.appendChild(card);
+      });
+    }
+
+    function renderRadarChart(items) {
+      const svg = document.getElementById('radarChart');
+      const cx = 170, cy = 152, maxR = 100;
+      const n = items.length;
+      const polar = (idx, ratio) => {
+        const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+        return { x: cx + Math.cos(angle) * maxR * ratio, y: cy + Math.sin(angle) * maxR * ratio };
+      };
+
+      let html = '';
+      [0.25, 0.5, 0.75, 1].forEach(level => {
+        const pts = Array.from({ length: n }, (_, i) => {
+          const p = polar(i, level);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        html += `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="${level === 1 ? 1.5 : 1}" stroke-dasharray="${level === 1 ? '' : '3,3'}"/>`;
+      });
+
+      items.forEach((it, i) => {
+        const outer = polar(i, 1);
+        html += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="#cbd5e1" stroke-width="1"/>`;
+        const labelP = polar(i, 1.24);
+        const anchor = Math.abs(labelP.x - cx) < 8 ? 'middle' : (labelP.x > cx ? 'start' : 'end');
+        const shortName = it.label.replace(/^\d+\.\s*/, '');
+        html += `<text x="${labelP.x.toFixed(1)}" y="${(labelP.y - 4).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="#0f172a">${shortName}</text>`;
+        html += `<text x="${labelP.x.toFixed(1)}" y="${(labelP.y + 10).toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="600" fill="#4f46e5">${it.score}pt (${it.rank.rank})</text>`;
+      });
+
+      const dataPts = items.map((it, i) => {
+        const p = polar(i, it.score / 100);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }).join(' ');
+      html += `<polygon points="${dataPts}" fill="rgba(79, 70, 229, 0.22)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>`;
+      items.forEach((it, i) => {
+        const p = polar(i, it.score / 100);
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function renderAccountingKPIs(calc) {
+      const kpi = getAccountingKPIs(calc);
+      document.getElementById('kpiCompositeScore').textContent = `${kpi.compositeScore} / 100`;
+      const compRankEl = document.getElementById('kpiCompositeRank');
+      compRankEl.textContent = `${kpi.compositeRank.rank}ランク`;
+      compRankEl.className = `text-xs font-bold px-2.5 py-1 rounded-full border ${kpi.compositeRank.cls}`;
+      document.getElementById('kpiCompositeComment').textContent = kpi.compositeComment;
+
+      renderRadarChart(kpi.items);
+
+      const container = document.getElementById('accountingKpiCards');
+      container.innerHTML = '';
+
+      // ONLY Rank, Score, plain-language value, and 見方・捉え方 (NO FORMULAS)
+      kpi.items.forEach((it, idx) => {
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-2 ${
+          idx === kpi.items.length - 1 ? 'sm:col-span-2' : ''
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-slate-900">${it.label}</div>
+              <div class="text-[11px] text-slate-500">${it.subtitle}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-sm font-bold text-slate-900">${it.score}点</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${it.rank.cls}">${it.rank.rank}</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${it.score}%;"></div>
+          </div>
+          <div class="text-xs font-semibold text-indigo-900">${it.valueText}</div>
+          <div class="p-2.5 rounded-lg bg-white border border-slate-200/80 text-[11px] leading-relaxed text-slate-600">
+            <span class="font-bold text-slate-800 mr-1">見方・捉え方：</span>${it.guide}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAssetChart(calc) {
+      const svg = document.getElementById('assetChart');
+      const W = 640, H = 240;
+      const padL = 56, padR = 20, padT = 20, padB = 34;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+
+      const vals0 = [state.assets, ...calc.proj0];
+      const valsY = [state.assets, ...calc.projY];
+      const allVals = [...vals0, ...valsY];
+      let maxVal = Math.max(...allVals, 100);
+      let minVal = Math.min(...allVals, 0);
+      const range = Math.max(maxVal - minVal, 200);
+      maxVal = maxVal + range * 0.1;
+      minVal = minVal < 0 ? minVal - range * 0.1 : 0;
+
+      const getX = (idx) => padL + (idx / 15) * chartW;
+      const getY = (val) => padT + ((maxVal - val) / (maxVal - minVal)) * chartH;
+
+      let html = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = minVal + ((maxVal - minVal) / 4) * i;
+        const y = getY(val);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1"/>`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(val).toLocaleString()}</text>`;
+      }
+
+      if (minVal < 0) {
+        const zeroY = getY(0);
+        html += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+        html += `<text x="${padL + 6}" y="${zeroY - 5}" font-size="10" font-weight="700" fill="#ef4444">0円ライン</text>`;
+      }
+
+      // 0% Conservative line
+      const pts0 = vals0.map((v, i) => `${getX(i)},${getY(v)}`).join(' ');
+      html += `<polyline points="${pts0}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,3" stroke-linejoin="round" stroke-linecap="round" />`;
+
+      // Expected Yield Area + Line
+      const ptsY = valsY.map((v, i) => `${getX(i)},${getY(v)}`).join(' ');
+      const areaY = `${getX(0)},${getY(Math.max(minVal, 0))} ${ptsY} ${getX(15)},${getY(Math.max(minVal, 0))}`;
+      html += `<polygon points="${areaY}" fill="rgba(79, 70, 229, 0.14)" />`;
+      html += `<polyline points="${ptsY}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
+
+      valsY.forEach((v, i) => {
+        const x = getX(i);
+        const y = getY(v);
+        const ptColor = v < 0 ? '#e11d48' : (i === 0 ? '#0f172a' : '#4f46e5');
+        html += `<circle cx="${x}" cy="${y}" r="3.5" fill="${ptColor}" stroke="#fff" stroke-width="1.5" />`;
+        if (i === 0 || i % 3 === 0 || i === 15) {
+          html += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#64748b">${i === 0 ? '現在' : i + '年'}</text>`;
+        }
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function updateDashboard() {
+      const calc = getCalculations();
+
+      const cName = state.clientName.trim() || '〇〇家';
+      document.getElementById('headerSubtitleName').textContent = cName.startsWith('株式会社') ? cName : `株式会社${cName}`;
+
+      document.getElementById('fcCount').textContent = state.fixedCosts.length;
+      document.getElementById('fcTotalMonthly').textContent = calc.totalFixedMonthly.toFixed(1);
+      document.getElementById('fcTotalAnnual').textContent = Math.round(calc.totalFixedAnnual).toLocaleString();
+
+      const mSurp = calc.monthlySurplus;
+      const aSurp = calc.annualSurplus;
+      document.getElementById('kpiMonthlySurplus').textContent = mSurp.toFixed(1);
+      document.getElementById('kpiAnnualSurplus').textContent = Math.round(aSurp).toLocaleString();
+
+      const mWrap = document.getElementById('kpiMonthlySurplusWrap');
+      const aWrap = document.getElementById('kpiAnnualSurplusWrap');
+      const hBadge = document.getElementById('healthBadge');
+      const diagBox = document.getElementById('diagnosticBox');
+
+      if (mSurp < 0) {
+        mWrap.className = 'text-2xl sm:text-3xl font-bold tracking-tight text-rose-600';
+        hBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-rose-100 text-rose-700 border-rose-200';
+        hBadge.textContent = '× 危険（ボーナス依存）';
+        diagBox.className = 'p-3 rounded-xl text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-200 text-rose-900';
+        diagBox.textContent = `毎月の収支が ${Math.abs(mSurp).toFixed(1)}万円 赤字です。ボーナス減少時に家計が直撃するため、大型固定費または生活費の調整が最優先です。`;
+      } else if (mSurp < 5) {
+        mWrap.className = 'text-2xl sm:text-3xl font-bold tracking-tight text-amber-600';
+        hBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-amber-100 text-amber-700 border-amber-200';
+        hBadge.textContent = '△ 注意（ややタイト）';
+        diagBox.className = 'p-3 rounded-xl text-xs sm:text-sm leading-relaxed border bg-amber-50 border-amber-200 text-amber-900';
+        diagBox.textContent = `毎月の余力は +${mSurp.toFixed(1)}万円 です。金利上昇や維持費の上振れに備え、ボーナスを確実に確保する設計が重要です。`;
+      } else {
+        mWrap.className = 'text-2xl sm:text-3xl font-bold tracking-tight text-emerald-600';
+        hBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-emerald-100 text-emerald-700 border-emerald-200';
+        hBadge.textContent = '◎ 健全';
+        diagBox.className = 'p-3 rounded-xl text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+        diagBox.textContent = `ボーナスに頼らず毎月 +${mSurp.toFixed(1)}万円 の余力を確保できています。ライフイベント資金と長期運用の最適配分に進める状態です。`;
+      }
+      aWrap.className = aSurp < 0 ? 'text-2xl sm:text-3xl font-bold tracking-tight text-rose-600' : 'text-2xl sm:text-3xl font-bold tracking-tight text-slate-900';
+
+      const income = Math.max(0.1, state.monthlyIncome);
+      const base = state.baseLiving;
+      const fixed = calc.totalFixedMonthly;
+      const denom = Math.max(income, base + fixed);
+      const basePct = (base / denom) * 100;
+      const fixedPct = (fixed / denom) * 100;
+      const surpPct = Math.max(0, ((income - (base + fixed)) / denom) * 100);
+
+      document.getElementById('barBaseLiving').style.width = `${basePct}%`;
+      document.getElementById('barBaseLiving').textContent = basePct > 14 ? `${base}万` : '';
+      document.getElementById('barFixedCost').style.width = `${fixedPct}%`;
+      document.getElementById('barFixedCost').textContent = fixedPct > 14 ? `${fixed.toFixed(1)}万` : '';
+      document.getElementById('barSurplus').style.width = `${surpPct}%`;
+      document.getElementById('barSurplus').textContent = surpPct > 14 ? `${mSurp.toFixed(1)}万` : '';
+      document.getElementById('barIncomeLabel').textContent = `手取り月収: ${state.monthlyIncome}万円`;
+      document.getElementById('legBaseLiving').textContent = `${base}万`;
+      document.getElementById('legFixedCost').textContent = `${fixed.toFixed(1)}万`;
+      document.getElementById('legSurplus').textContent = `${mSurp.toFixed(1)}万`;
+
+      renderAccountingKPIs(calc);
+
+      document.getElementById('lblYieldCard').textContent = state.yieldRate.toFixed(1);
+      document.getElementById('lblYieldLegend').textContent = state.yieldRate.toFixed(1);
+      document.getElementById('sumEventsTotal').textContent = Math.round(calc.totalEvents15).toLocaleString();
+      const end0 = calc.proj0[14];
+      const endY = calc.projY[14];
+      document.getElementById('sumFinalAsset0').textContent = Math.round(end0).toLocaleString();
+      document.getElementById('sumFinalAsset0Wrap').className = end0 < 0 ? 'text-lg font-bold text-rose-600 mt-0.5' : 'text-lg font-bold text-slate-700 mt-0.5';
+      document.getElementById('sumFinalAssetY').textContent = Math.round(endY).toLocaleString();
+      document.getElementById('sumFinalAssetYWrap').className = endY < 0 ? 'text-lg font-bold text-rose-600 mt-0.5' : 'text-lg font-bold text-indigo-700 mt-0.5';
+
+      const pBadge = document.getElementById('projectionStatusBadge');
+      const pAdvice = document.getElementById('projectionAdvice');
+      if (calc.shortfallYear0 !== null) {
+        pBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-rose-100 text-rose-700 border-rose-200';
+        pBadge.textContent = `⚠️ 保守0%試算で ${calc.shortfallYear0}年後に不足`;
+        pAdvice.className = 'text-xs sm:text-sm rounded-xl p-3.5 leading-relaxed border text-rose-900 bg-rose-50 border-rose-200';
+        pAdvice.textContent = `保守試算（利回り0%）だと ${calc.shortfallYear0}年後 に資産がマイナスへ転落する懸念があります。大型固定費の予算調整やイベント時期の分散を検討しましょう。`;
+      } else {
+        pBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-emerald-100 text-emerald-700 border-emerald-200';
+        pBadge.textContent = '◎ 15年間 資金ショートなし';
+        pAdvice.className = 'text-xs sm:text-sm rounded-xl p-3.5 leading-relaxed border text-slate-700 bg-indigo-50/70 border-indigo-100';
+        const diff = Math.round(endY - end0);
+        pAdvice.textContent = `保守試算（0%）でもすべてのイベントを乗り切り、15年後に約 ${Math.round(end0).toLocaleString()}万円 が残る見込みです。年利 ${state.yieldRate.toFixed(1)}% で運用できた場合はさらに約 +${diff.toLocaleString()}万円 の上積みが期待できます。`;
+      }
+
+      renderAssetChart(calc);
+    }
+
+    // =========================================================================
+    // Markdown Export
+    // =========================================================================
+    function buildMarkdownSummary() {
+      const calc = getCalculations();
+      const kpi = getAccountingKPIs(calc);
+      const fcLines = calc.fcDetails.map((f, i) =>
+        `- ${i + 1}. ${f.name}：${f.amount.toLocaleString()}万円 / 金利${f.rate}% / ${f.years}年 / 維持費月${f.maint}万（月換算${f.totalMonthly.toFixed(1)}万・年${Math.round(f.totalAnnual).toLocaleString()}万）`
+      ).join('\n') || '- なし';
+      const evLines = state.events.filter(e => e.enabled).map(e =>
+        `- ${e.name}：${e.amount}万円（${e.isAnnual ? '毎年' : e.year + '年後'}）`
+      ).join('\n') || '- なし';
+      const kpiLines = kpi.items.map(it =>
+        `- ${it.label}：${it.score}点（${it.rank.rank}ランク）｜${it.valueText}`
+      ).join('\n');
+
+      return `## ${state.clientName || '〇〇家'} ライフプラン・大型固定費 逆算設計データ
+
+### 1. 基本条件
+- 世帯手取り月収：${state.monthlyIncome}万円
+- 夏冬ボーナス手取り（年計）：${state.annualBonus}万円
+- 現預金・投資資産：${state.assets.toLocaleString()}万円
+- 基本生活費（住居・車以外）：${state.baseLiving}万円/月
+- 想定運用利回り：${state.yieldRate.toFixed(1)}%/年
+
+### 2. 大型固定費の内訳
+${fcLines}
+- 合計：月 ${calc.totalFixedMonthly.toFixed(1)}万円 / 年 ${Math.round(calc.totalFixedAnnual).toLocaleString()}万円
+
+### 3. キャッシュフロー耐久力
+- 月次余力：${calc.monthlySurplus.toFixed(1)}万円/月
+- 年次余力：${Math.round(calc.annualSurplus).toLocaleString()}万円/年
+
+### 4. 家計の経営分析 5指標（総合：${kpi.compositeScore}点 / ${kpi.compositeRank.rank}ランク）
+${kpiLines}
+
+### 5. ライフイベント＆15年資産推移
+${evLines}
+- 15年間イベント総額：${Math.round(calc.totalEvents15).toLocaleString()}万円
+- 15年後予測資産（保守0%）：${Math.round(calc.proj0[14]).toLocaleString()}万円
+- 15年後予測資産（利回り${state.yieldRate.toFixed(1)}%）：${Math.round(calc.projY[14]).toLocaleString()}万円`;
+    }
+
+    function copyMarkdown() {
+      const textarea = document.createElement('textarea');
+      textarea.value = buildMarkdownSummary();
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // Init
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inClientName').addEventListener('input', (e) => {
+        state.clientName = e.target.value;
+        updateDashboard();
+      });
+
+      const bindPair = (inId, slId, key, isFloat = false) => {
+        const inp = document.getElementById(inId);
+        const sl = document.getElementById(slId);
+        const apply = (val) => {
+          const parsed = isFloat ? parseFloat(val) : parseInt(val, 10);
+          if (isNaN(parsed)) return;
+          state[key] = Math.max(0, parsed);
+          inp.value = state[key];
+          sl.value = Math.min(Number(sl.max), Math.max(Number(sl.min), state[key]));
+          updateDashboard();
+        };
+        inp.addEventListener('input', (e) => apply(e.target.value));
+        sl.addEventListener('input', (e) => apply(e.target.value));
+      };
+
+      bindPair('inMonthlyIncome', 'slMonthlyIncome', 'monthlyIncome', false);
+      bindPair('inAnnualBonus', 'slAnnualBonus', 'annualBonus', false);
+      bindPair('inAssets', 'slAssets', 'assets', false);
+      bindPair('inBaseLiving', 'slBaseLiving', 'baseLiving', true);
+      bindPair('inYield', 'slYield', 'yieldRate', true);
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.clientName = p.name;
+          state.monthlyIncome = p.monthlyIncome;
+          state.annualBonus = p.annualBonus;
+          state.assets = p.assets;
+          state.baseLiving = p.baseLiving;
+          state.yieldRate = p.yieldRate;
+          state.fixedCosts = p.fixedCosts.map(f => ({ ...f }));
+          state.nextFcId = state.fixedCosts.length + 1;
+          syncStep1Inputs();
+          renderFixedCostsList();
+          updateDashboard();
+        });
+      });
+
+      document.getElementById('btnAddCar').addEventListener('click', () => {
+        state.fixedCosts.push({ id: state.nextFcId++, name: '自動車ローン', amount: 400, rate: 2.0, years: 5, maint: 2.0 });
+        renderFixedCostsList();
+        updateDashboard();
+      });
+
+      document.getElementById('btnAddFixedCost').addEventListener('click', () => {
+        state.fixedCosts.push({ id: state.nextFcId++, name: '新規・大型固定費', amount: 500, rate: 1.5, years: 10, maint: 1.5 });
+        renderFixedCostsList();
+        updateDashboard();
+      });
+
+      document.getElementById('btnAddEvent').addEventListener('click', () => {
+        const nameEl = document.getElementById('newEvName');
+        const amtEl = document.getElementById('newEvAmount');
+        const yrEl = document.getElementById('newEvYear');
+        const annEl = document.getElementById('newEvAnnual');
+        const name = nameEl.value.trim();
+        const amount = Number(amtEl.value);
+        const year = Math.min(15, Math.max(1, Number(yrEl.value) || 1));
+        if (!name || isNaN(amount) || amount <= 0) {
+          nameEl.focus();
+          return;
+        }
+        state.events.push({ id: state.nextEventId++, name, amount, year, isAnnual: annEl.checked, enabled: true });
+        nameEl.value = '';
+        amtEl.value = '';
+        annEl.checked = false;
+        renderEventsList();
+        updateDashboard();
+      });
+
+      document.getElementById('btnCopyTop').addEventListener('click', copyMarkdown);
+      document.getElementById('btnCopyBottom').addEventListener('click', copyMarkdown);
+
+      syncStep1Inputs();
+      renderFixedCostsList();
+      renderEventsList();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
